@@ -1,0 +1,24 @@
+services:
+  sharenote:
+    image: ghcr.io/note-sx/server:1.5.3
+    restart: unless-stopped
+    volumes:
+      - ${APP_DATA_DIR}/data/db:/notesx/db
+      - ${APP_DATA_DIR}/data/userfiles:/notesx/userfiles
+    environment:
+      - BASE_WEB_URL=${SHARENOTE_BASE_WEB_URL}
+      - HASH_SALT=${SHARENOTE_HASH_SALT}
+      - ALLOW_NEW_USERS=${SHARENOTE_ALLOW_NEW_USERS:-true}
+      - MAXIMUM_UPLOAD_SIZE_MB=${SHARENOTE_MAX_UPLOAD_MB:-5}
+      - FOLDER_PREFIX=0
+    healthcheck:
+      test: (wget -qO - http://localhost:3000/v1/ping | grep -q ok) || exit 1
+      interval: 30s
+      timeout: 5s
+      retries: 2
+      start_period: 10s
+    x-runtipi:
+      internal_port: 3000
+      is_main: true
+x-runtipi:
+  schema_version: 2

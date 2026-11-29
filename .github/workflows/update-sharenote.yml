@@ -1,0 +1,74 @@
+name: Update Share Note
+
+on:
+  schedule:
+    - cron: "17 9 * * *" # daily, 09:17 UTC
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag to pin (e.g. 1.5.3). Leave empty for newest release. Also used to roll back."
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-sharenote
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    env:
+      APP: sharenote
+      IMAGE: note-sx/server
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Pick tag
+        id: pick
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          if [[ -n "${INPUT_TAG:-}" ]]; then
+            tag="$INPUT_TAG"
+          else
+            token="$(curl -fsSL "https://ghcr.io/token?scope=repository:${IMAGE}:pull" | jq -r .token)"
+            # Only plain X.Y.Z tags; skips latest, sha256-*, and pre-releases.
+            tag="$(curl -fsSL -H "Authorization: Bearer $token" \
+                    "https://ghcr.io/v2/${IMAGE}/tags/list?n=1000" \
+                  | jq -r '.tags[]' \
+                  | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' \
+                  | sort -V | tail -n1)"
+          fi
+          [[ "$tag" =~ ^[A-Za-z0-9._-]+$ && "$tag" != "latest" ]] || { echo "bad or missing tag: '$tag'"; exit 1; }
+          current="$(jq -r .version "apps/${APP}/config.json")"
+          echo "current=$current newest=$tag"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "current=$current" >> "$GITHUB_OUTPUT"
+
+      - name: Skip if older than current (scheduled runs only)
+        id: guard
+        if: ${{ github.event_name == 'schedule' }}
+        env:
+          CURRENT: ${{ steps.pick.outputs.current }}
+          TAG: ${{ steps.pick.outputs.tag }}
+        run: |
+          newest="$(printf '%s\n%s\n' "$CURRENT" "$TAG" | sort -V | tail -n1)"
+          if [[ "$newest" != "$TAG" ]]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Bump
+        if: ${{ steps.pick.outputs.tag != steps.pick.outputs.current && steps.guard.outputs.skip != 'true' }}
+        env:
+          TAG: ${{ steps.pick.outputs.tag }}
+        run: |
+          set -euo pipefail
+          scripts/bump-app.sh "$APP" "$TAG"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "${APP} ${TAG}"
+          git push

@@ -1,1 +1,88 @@
 # runtipi-custom-apps
+
+Private Runtipi app store. Needs Runtipi 4.7.0 or newer (uses `docker-compose.yml` with `x-runtipi`).
+
+| App | Image | Port |
+|---|---|---|
+| `sharenote` | `ghcr.io/note-sx/server` (pinned tag) | 8742 |
+
+## How updates flow
+
+1. A new tag lands in `apps/<app>/docker-compose.yml` and `config.json` gets `tipi_version + 1`
+   - Automatic: `.github/workflows/update-sharenote.yml` checks ghcr.io daily and pushes the bump
+   - Manual: `scripts/bump-app.sh sharenote 1.5.4 && git commit -am "sharenote 1.5.4" && git push`
+   - Or run the workflow from the Actions tab with a tag to pin (also how to roll back)
+2. Runtipi pulls this repo every 15 minutes and shows "Update available"
+3. Apply it: one click in Runtipi, or the optional cron below for hands-off updates
+
+Never use `latest`: Runtipi only sees an update when `tipi_version` goes up.
+
+## 1. Add the store to Runtipi (private repo)
+
+Runtipi clones with isomorphic-git, which reads credentials from the URL.
+
+1. GitHub > Settings > Developer settings > Fine-grained tokens > Generate
+   - Repository access: only `runtipi-custom-apps`
+   - Permissions: Contents = Read-only
+   - Expiration: your call (when it expires, store pulls fail until you swap the token)
+2. Runtipi > Settings > App Stores > Add App Store
+   - Name: `custom-apps` (16 chars max; becomes the store slug)
+   - URL: `https://x-access-token:<TOKEN>@github.com/spacec0de/runtipi-custom-apps`
+3. Or from the shell: `sudo ./runtipi-cli appstore add custom-apps "https://x-access-token:<TOKEN>@github.com/spacec0de/runtipi-custom-apps"`
+
+The token is stored in Runtipi's database in plain text. Keep it read-only and scoped to this one repo.
+
+## 2. Install Share Note
+
+1. Runtipi > App Store > `custom-apps` > Share Note > Install
+2. Public URL: `https://i.flyt.site` (default)
+3. Leave "Expose app" off if you use a Cloudflare Tunnel (below)
+4. Check it locally: `curl http://<runtipi-host>:8742/v1/ping` returns `ok`
+
+Install form fields:
+
+| Field | Env var in container | Default |
+|---|---|---|
+| Public URL | `BASE_WEB_URL` | `https://i.flyt.site` |
+| Allow new users | `ALLOW_NEW_USERS` | on |
+| Maximum upload size (MB) | `MAXIMUM_UPLOAD_SIZE_MB` | 5 |
+| Hash salt | `HASH_SALT` | random, generated once |
+
+Data lives in `app-data/<store>/sharenote/data/{db,userfiles}` on the Runtipi host. Back that up.
+
+## 3. Cloudflare: i.flyt.site
+
+Recommended: Cloudflare Tunnel (no open ports, no cert setup on the box).
+
+1. Zero Trust > Networks > Tunnels: use your existing tunnel or create one and run `cloudflared` on the Runtipi host
+2. Public hostname: subdomain `i`, domain `flyt.site`, service `http://localhost:8742` (or `http://<runtipi-host-ip>:8742` if cloudflared runs elsewhere)
+3. Cloudflare creates the proxied CNAME `i` -> `<tunnel-id>.cfargotunnel.com` for you
+
+Alternative without a tunnel: proxied CNAME `i` to your home DDNS name, forward 80/443 to Runtipi, install with "Expose app" on and domain `i.flyt.site`. Set SSL/TLS mode to Full (strict).
+
+Notes are encrypted in Obsidian before upload, so Cloudflare only proxies ciphertext.
+
+## 4. Point Obsidian at it
+
+1. Obsidian > Settings > Share Note > Server URL: `https://i.flyt.site`
+   (same as `"server"` in `.obsidian/plugins/share-note/data.json`; it syncs to your other devices)
+2. Reload the plugin, then connect (it registers a new key on your server)
+3. Share a test note and open the link in a private window
+
+## 5. Lock it down
+
+After every device has connected: Runtipi > Share Note > Settings > Allow new users = off > Save. Existing devices keep working; strangers can't sign up.
+
+## Optional: apply updates automatically
+
+Runtipi only notifies; it does not apply app updates on its own. To apply nightly, add to root's crontab on the Runtipi host:
+
+```
+45 3 * * * cd /opt/runtipi && ./runtipi-cli app update sharenote:custom-apps >> /opt/runtipi/logs/sharenote-update.log 2>&1
+```
+
+Change `/opt/runtipi` to your install path and `custom-apps` to the slug from `./runtipi-cli appstore list`.
+
+## Adding another app
+
+Copy `apps/sharenote` to `apps/<id>`, set `id` to the folder name, pick a free `port`, start at `tipi_version: 1`, add `metadata/logo.jpg` (square) and `metadata/description.md`.

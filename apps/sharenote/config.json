@@ -1,0 +1,52 @@
+{
+  "$schema": "https://raw.githubusercontent.com/runtipi/runtipi-appstore/master/apps/app-info-schema.json",
+  "name": "Share Note",
+  "id": "sharenote",
+  "available": true,
+  "exposable": true,
+  "dynamic_config": true,
+  "port": 8742,
+  "tipi_version": 1,
+  "version": "1.5.3",
+  "categories": ["utilities"],
+  "description": "Self-hosted backend for the Share Note Obsidian plugin. Notes are encrypted in Obsidian before upload and shared as web pages.",
+  "short_desc": "Self-hosted server for the Share Note Obsidian plugin.",
+  "author": "note-sx",
+  "source": "https://github.com/note-sx/server",
+  "website": "https://docs.note.sx/",
+  "form_fields": [
+    {
+      "type": "url",
+      "label": "Public URL",
+      "hint": "The public URL Obsidian and readers use to reach this server, with no trailing slash.",
+      "default": "https://i.flyt.site",
+      "required": true,
+      "env_variable": "SHARENOTE_BASE_WEB_URL"
+    },
+    {
+      "type": "boolean",
+      "label": "Allow new users",
+      "hint": "Leave on until every device has connected, then turn off. Existing users keep working.",
+      "default": true,
+      "env_variable": "SHARENOTE_ALLOW_NEW_USERS"
+    },
+    {
+      "type": "number",
+      "label": "Maximum upload size (MB)",
+      "default": 5,
+      "min": 1,
+      "max": 500,
+      "env_variable": "SHARENOTE_MAX_UPLOAD_MB"
+    },
+    {
+      "type": "random",
+      "label": "Hash salt",
+      "min": 32,
+      "env_variable": "SHARENOTE_HASH_SALT"
+    }
+  ],
+  "supported_architectures": ["arm64", "amd64"],
+  "created_at": 1795919687247,
+  "updated_at": 1795919687247,
+  "min_tipi_version": "4.7.0"
+}
