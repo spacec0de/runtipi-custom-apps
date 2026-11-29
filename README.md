@@ -6,16 +6,35 @@ Private Runtipi app store. Needs Runtipi 4.7.0 or newer (uses `docker-compose.ym
 |---|---|---|
 | `sharenote` | `ghcr.io/note-sx/server` (pinned tag) | 8742 |
 
+## Layout
+
+Based on [runtipi/example-appstore](https://github.com/runtipi/example-appstore).
+
+```
+apps/<id>/config.json              app info, install form, tipi_version
+apps/<id>/docker-compose.yml       services + x-runtipi block
+apps/<id>/metadata/logo.jpg        square logo
+apps/<id>/metadata/description.md  store page text
+__tests__/apps.test.ts             validates every app (bun test)
+scripts/update-config.ts           bumps version + tipi_version after an image change
+renovate.json                      watches image tags in docker-compose.yml
+.github/workflows/renovate.yml     runs Renovate daily (02:00 UTC)
+.github/workflows/test.yml         runs the tests on push and PR
+```
+
 ## How updates flow
 
 1. A new tag lands in `apps/<app>/docker-compose.yml` and `config.json` gets `tipi_version + 1`
-   - Automatic: `.github/workflows/update-sharenote.yml` checks ghcr.io daily and pushes the bump
-   - Manual: `scripts/bump-app.sh sharenote 1.5.4 && git commit -am "sharenote 1.5.4" && git push`
-   - Or run the workflow from the Actions tab with a tag to pin (also how to roll back)
+   - Automatic: Renovate runs daily, bumps the image tag, runs `scripts/update-config.ts` and the tests, and for minor/patch releases merges straight to `main`. Major releases open a PR for you to review.
+   - Manual (or to roll back): edit the tag in `docker-compose.yml`, then
+     `bun ./scripts/update-config.ts apps/sharenote/docker-compose.yml 1.5.4 && bun test && git commit -am "sharenote 1.5.4" && git push`
+   - Run Renovate now: Actions tab > Renovate > Run workflow
 2. Runtipi pulls this repo every 15 minutes and shows "Update available"
 3. Apply it: one click in Runtipi, or the optional cron below for hands-off updates
 
-Never use `latest`: Runtipi only sees an update when `tipi_version` goes up.
+Never use `latest`: Runtipi only sees an update when `tipi_version` goes up. The tests fail on `latest` or when the image tag and `config.json` `version` disagree.
+
+Local checks: `bun install && bun test`
 
 ## 1. Add the store to Runtipi (private repo)
 
@@ -85,4 +104,4 @@ Change `/opt/runtipi` to your install path and `custom-apps` to the slug from `.
 
 ## Adding another app
 
-Copy `apps/sharenote` to `apps/<id>`, set `id` to the folder name, pick a free `port`, start at `tipi_version: 1`, add `metadata/logo.jpg` (square) and `metadata/description.md`.
+Copy `apps/sharenote` to `apps/<id>`, set `id` to the folder name and name the main service the same, pick a free `port`, start at `tipi_version: 1`, set `version` to the image tag, add `metadata/logo.jpg` (square) and `metadata/description.md`, then run `bun test`. Renovate picks up the new image automatically.
