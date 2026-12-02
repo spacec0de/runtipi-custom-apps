@@ -76,6 +76,25 @@
       "label": "Database password",
       "min": 32,
       "env_variable": "N8N_DB_PASSWORD"
+    },
+    {
+      "type": "random",
+      "label": "Code sandbox API key",
+      "hint": "Paste into n8n's Add a code sandbox dialog, with Service URL http://n8n-sandbox-api:8080. Stored in app-data/<store>/n8n/app.env.",
+      "min": 32,
+      "env_variable": "N8N_SANDBOX_API_KEY"
+    },
+    {
+      "type": "random",
+      "label": "Code sandbox runner registration token",
+      "min": 32,
+      "env_variable": "N8N_SANDBOX_REGISTRATION_TOKEN"
+    },
+    {
+      "type": "random",
+      "label": "Code sandbox runner key",
+      "min": 32,
+      "env_variable": "N8N_SANDBOX_RUNNER_KEY"
     }
   ],
   "supported_architectures": ["arm64", "amd64"],
