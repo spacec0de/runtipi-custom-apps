@@ -24,7 +24,7 @@ services:
   # Writes a minimal settings.yml on first install only (json output on).
   # Later edits to app-data/.../data/config/settings.yml are kept.
   searxng-init:
-    image: busybox:1.37.0
+    image: busybox:1.38.0
     restart: "no"
     volumes:
       - ${APP_DATA_DIR}/data/config:/config

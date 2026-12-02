@@ -6,9 +6,11 @@
   "exposable": true,
   "dynamic_config": true,
   "port": 8127,
-  "tipi_version": 1,
-  "version": "2026.12.1-21ec6283b",
-  "categories": ["utilities"],
+  "tipi_version": 2,
+  "version": "1.38.0",
+  "categories": [
+    "utilities"
+  ],
   "description": "Private metasearch engine that aggregates results from many search engines without tracking. This build pins the image tag, adds a Valkey cache, and enables JSON output so n8n and AI tools can call /search?format=json.",
   "short_desc": "Private metasearch engine with a JSON API for n8n.",
   "author": "searxng",
@@ -37,8 +39,11 @@
       "env_variable": "SEARXNG_SECRET_KEY"
     }
   ],
-  "supported_architectures": ["arm64", "amd64"],
+  "supported_architectures": [
+    "arm64",
+    "amd64"
+  ],
   "created_at": 1796248393932,
-  "updated_at": 1796248393932,
+  "updated_at": 1796254129029,
   "min_tipi_version": "4.7.0"
 }
