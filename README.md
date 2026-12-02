@@ -1,6 +1,6 @@
 # runtipi-custom-apps
 
-Private Runtipi app store. Needs Runtipi 4.7.0 or newer (uses `docker-compose.yml` with `x-runtipi`).
+Runtipi app store. Needs Runtipi 4.7.0 or newer (uses `docker-compose.yml` with `x-runtipi`).
 
 | App | Image | Port |
 |---|---|---|
@@ -37,20 +37,14 @@ Never use `latest`: Runtipi only sees an update when `tipi_version` goes up. The
 
 Local checks: `bun install && bun test`
 
-## 1. Add the store to Runtipi (private repo)
+## 1. Add the store to Runtipi
 
-Runtipi clones with isomorphic-git, which reads credentials from the URL.
+The repo is public, so no token is needed.
 
-1. GitHub > Settings > Developer settings > Fine-grained tokens > Generate
-   - Repository access: only `runtipi-custom-apps`
-   - Permissions: Contents = Read-only
-   - Expiration: your call (when it expires, store pulls fail until you swap the token)
-2. Runtipi > Settings > App Stores > Add App Store
+1. Runtipi > Settings > App Stores > Add App Store
    - Name: `custom-apps` (16 chars max; becomes the store slug)
-   - URL: `https://x-access-token:<TOKEN>@github.com/spacec0de/runtipi-custom-apps`
-3. Or from the shell: `sudo ./runtipi-cli appstore add custom-apps "https://x-access-token:<TOKEN>@github.com/spacec0de/runtipi-custom-apps"`
-
-The token is stored in Runtipi's database in plain text. Keep it read-only and scoped to this one repo.
+   - URL: `https://github.com/spacec0de/runtipi-custom-apps`
+2. Or from the shell: `sudo ./runtipi-cli appstore add custom-apps "https://github.com/spacec0de/runtipi-custom-apps"`
 
 ## 2. Install Share Note
 
