@@ -1,0 +1,85 @@
+{
+  "$schema": "https://raw.githubusercontent.com/runtipi/runtipi-appstore/master/apps/app-info-schema.json",
+  "name": "n8n",
+  "id": "n8n",
+  "available": true,
+  "exposable": true,
+  "dynamic_config": true,
+  "port": 5680,
+  "tipi_version": 1,
+  "version": "2.50.1",
+  "categories": ["automation"],
+  "description": "Workflow automation in queue mode: main instance, a worker, Postgres and Redis. Settings that change in n8n v3 (chat hub, unverified community packages, task runner timeout, compression limits) are set explicitly so the v3 upgrade keeps current behavior.",
+  "short_desc": "Workflow automation with a queue worker, Postgres and Redis.",
+  "author": "n8n.io",
+  "source": "https://github.com/n8n-io/n8n",
+  "website": "https://n8n.io/",
+  "form_fields": [
+    {
+      "type": "password",
+      "label": "Encryption key",
+      "hint": "To move an existing instance, paste its N8N_ENCRYPTION_KEY so saved credentials still decrypt. For a fresh install, paste any random string of 32+ characters and keep a copy.",
+      "required": true,
+      "min": 16,
+      "env_variable": "N8N_ENCRYPTION_KEY"
+    },
+    {
+      "type": "url",
+      "label": "Public URL",
+      "hint": "The URL you open n8n at and that webhooks use, with no trailing slash.",
+      "default": "https://n8n.flyt.site",
+      "required": true,
+      "env_variable": "N8N_PUBLIC_URL"
+    },
+    {
+      "type": "text",
+      "label": "Timezone",
+      "hint": "Used by Schedule triggers and date functions.",
+      "default": "America/Los_Angeles",
+      "required": true,
+      "env_variable": "N8N_TIMEZONE"
+    },
+    {
+      "type": "boolean",
+      "label": "Secure cookie",
+      "hint": "Turn on once n8n is only reached over HTTPS. Leave off to sign in over plain http (for example http://<host>:5680).",
+      "default": false,
+      "env_variable": "N8N_SECURE_COOKIE_ON"
+    },
+    {
+      "type": "number",
+      "label": "Worker concurrency",
+      "hint": "How many executions the worker runs at once.",
+      "default": 5,
+      "min": 1,
+      "max": 50,
+      "env_variable": "N8N_WORKER_CONCURRENCY"
+    },
+    {
+      "type": "number",
+      "label": "Code node timeout (seconds)",
+      "hint": "N8N_RUNNERS_TASK_TIMEOUT. v3 lowers the default to 60.",
+      "default": 300,
+      "min": 10,
+      "max": 3600,
+      "env_variable": "N8N_TASK_TIMEOUT_SECONDS"
+    },
+    {
+      "type": "boolean",
+      "label": "Allow unverified community packages",
+      "hint": "v3 turns these off by default. Needed for packages such as n8n-nodes-attio.",
+      "default": true,
+      "env_variable": "N8N_UNVERIFIED_PACKAGES_ON"
+    },
+    {
+      "type": "random",
+      "label": "Database password",
+      "min": 32,
+      "env_variable": "N8N_DB_PASSWORD"
+    }
+  ],
+  "supported_architectures": ["arm64", "amd64"],
+  "created_at": 1796251478992,
+  "updated_at": 1796251478992,
+  "min_tipi_version": "4.7.0"
+}

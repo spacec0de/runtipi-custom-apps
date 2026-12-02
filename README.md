@@ -6,6 +6,7 @@ Runtipi app store. Needs Runtipi 4.7.0 or newer (uses `docker-compose.yml` with 
 |---|---|---|
 | `sharenote` | `ghcr.io/note-sx/server` (pinned tag) | 8742 |
 | `searxng` | `searxng/searxng` (pinned tag) + `valkey/valkey` | 8127 |
+| `n8n` | `n8nio/n8n` (pinned tag, main + worker) + `postgres` + `redis` | 5680 |
 
 ## Layout
 
