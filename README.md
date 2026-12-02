@@ -1,10 +1,11 @@
 # runtipi-custom-apps
 
-Private Runtipi app store. Needs Runtipi 4.7.0 or newer (uses `docker-compose.yml` with `x-runtipi`).
+Runtipi app store. Needs Runtipi 4.7.0 or newer (uses `docker-compose.yml` with `x-runtipi`).
 
 | App | Image | Port |
 |---|---|---|
 | `sharenote` | `ghcr.io/note-sx/server` (pinned tag) | 8742 |
+| `searxng` | `searxng/searxng` (pinned tag) + `valkey/valkey` | 8127 |
 
 ## Layout
 
@@ -36,20 +37,14 @@ Never use `latest`: Runtipi only sees an update when `tipi_version` goes up. The
 
 Local checks: `bun install && bun test`
 
-## 1. Add the store to Runtipi (private repo)
+## 1. Add the store to Runtipi
 
-Runtipi clones with isomorphic-git, which reads credentials from the URL.
+The repo is public, so no token is needed.
 
-1. GitHub > Settings > Developer settings > Fine-grained tokens > Generate
-   - Repository access: only `runtipi-custom-apps`
-   - Permissions: Contents = Read-only
-   - Expiration: your call (when it expires, store pulls fail until you swap the token)
-2. Runtipi > Settings > App Stores > Add App Store
+1. Runtipi > Settings > App Stores > Add App Store
    - Name: `custom-apps` (16 chars max; becomes the store slug)
-   - URL: `https://x-access-token:<TOKEN>@github.com/spacec0de/runtipi-custom-apps`
-3. Or from the shell: `sudo ./runtipi-cli appstore add custom-apps "https://x-access-token:<TOKEN>@github.com/spacec0de/runtipi-custom-apps"`
-
-The token is stored in Runtipi's database in plain text. Keep it read-only and scoped to this one repo.
+   - URL: `https://github.com/spacec0de/runtipi-custom-apps`
+2. Or from the shell: `sudo ./runtipi-cli appstore add custom-apps "https://github.com/spacec0de/runtipi-custom-apps"`
 
 ## 2. Install Share Note
 
@@ -101,6 +96,32 @@ Runtipi only notifies; it does not apply app updates on its own. To apply nightl
 ```
 
 Change `/opt/runtipi` to your install path and `custom-apps` to the slug from `./runtipi-cli appstore list`.
+
+## SearXNG
+
+Private metasearch engine with JSON output on, for n8n and AI tools.
+
+1. Runtipi > App Store > `custom-apps` > SearXNG > Install
+2. Public URL: `https://search.flyt.site/` (default; keep the trailing slash). Leave the limiter off.
+3. Check it: `curl "http://<runtipi-host>:8127/search?q=test&format=json"` returns JSON
+
+Install form fields:
+
+| Field | Env var in container | Default |
+|---|---|---|
+| Public URL | `SEARXNG_BASE_URL` | `https://search.flyt.site/` |
+| Enable bot limiter | `SEARXNG_LIMITER` | off |
+| Secret key | `SEARXNG_SECRET` | random, generated once |
+
+How it is built:
+
+- `searxng-init` (busybox) writes `data/config/settings.yml` on first install only: SearXNG defaults plus `search.formats: [html, json]`. Edit that file for engines, UI, etc., then restart the app. It is never overwritten.
+- `searxng-valkey` is the cache/limiter backend (`SEARXNG_VALKEY_URL`). Data in `data/valkey`.
+- `GRANIAN_HOST=0.0.0.0` because the image's default IPv6 bind (`::`) crashes on hosts with IPv6 disabled.
+
+Cloudflare: same tunnel as Share Note, public hostname `search.flyt.site` -> `http://localhost:8127`. An open SearXNG gets found and abused by scrapers, so put a Cloudflare Access policy (your email) in front of `search.flyt.site`, and have n8n call it on the LAN instead of through Cloudflare.
+
+n8n: HTTP Request node, `GET http://<runtipi-host>:8127/search` with query `q=<query>`, `format=json` (optional `categories`, `language`, `pageno`, `time_range`). Results are in `results[]` (`title`, `url`, `content`). n8n's built-in SearXNG tool for AI Agents takes the same base URL.
 
 ## Adding another app
 
