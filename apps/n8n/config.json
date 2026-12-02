@@ -6,9 +6,11 @@
   "exposable": true,
   "dynamic_config": true,
   "port": 5680,
-  "tipi_version": 1,
-  "version": "2.50.1",
-  "categories": ["automation"],
+  "tipi_version": 3,
+  "version": "2.50.6",
+  "categories": [
+    "automation"
+  ],
   "description": "Workflow automation in queue mode: main instance, a worker, Postgres and Redis. Settings that change in n8n v3 (chat hub, unverified community packages, task runner timeout, compression limits) are set explicitly so the v3 upgrade keeps current behavior.",
   "short_desc": "Workflow automation with a queue worker, Postgres and Redis.",
   "author": "n8n.io",
@@ -97,8 +99,11 @@
       "env_variable": "N8N_SANDBOX_RUNNER_KEY"
     }
   ],
-  "supported_architectures": ["arm64", "amd64"],
+  "supported_architectures": [
+    "arm64",
+    "amd64"
+  ],
   "created_at": 1796251478992,
-  "updated_at": 1796251478992,
+  "updated_at": 1796254117382,
   "min_tipi_version": "4.7.0"
 }
