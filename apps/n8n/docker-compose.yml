@@ -1,6 +1,6 @@
 services:
   n8n:
-    image: n8nio/n8n:2.50.8
+    image: n8nio/n8n:2.50.10
     restart: unless-stopped
     depends_on:
       n8n-db:
@@ -47,7 +47,7 @@ services:
       is_main: true
 
   n8n-worker:
-    image: n8nio/n8n:2.50.8
+    image: n8nio/n8n:2.50.10
     restart: unless-stopped
     command: worker --concurrency=${N8N_WORKER_CONCURRENCY:-5}
     depends_on:

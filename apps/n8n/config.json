@@ -6,8 +6,8 @@
   "exposable": true,
   "dynamic_config": true,
   "port": 5680,
-  "tipi_version": 7,
-  "version": "2.50.8",
+  "tipi_version": 9,
+  "version": "2.50.10",
   "categories": [
     "automation"
   ],
@@ -104,6 +104,6 @@
     "amd64"
   ],
   "created_at": 1796251478992,
-  "updated_at": 1796639897081,
+  "updated_at": 1797009357670,
   "min_tipi_version": "4.7.0"
 }
