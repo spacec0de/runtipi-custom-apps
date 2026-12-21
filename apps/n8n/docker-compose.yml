@@ -130,7 +130,7 @@ services:
       start_period: 10s
 
   n8n-sandbox-runner-1:
-    image: ghcr.io/n8n-io/n8n-sandbox-service-runner-dind:1.8.1
+    image: ghcr.io/n8n-io/n8n-sandbox-service-runner-dind:1.19.0
     restart: unless-stopped
     privileged: true
     depends_on:
